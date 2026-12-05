@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Check-Out Checklist — Leave Nothing Behind</title>
+<meta name="description" content="A guided room sweep before you check out: chargers, documents, the safe, under the bed. Free, private, works offline — your list never leaves your phone.">
+<style>
+  :root{--ink:#14213d;--accent:#0b7285;--accent2:#f59f00;--bg:#f7f5f0;--card:#ffffff;--line:#e5e0d5;--ok:#2b8a3e}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding:16px}
+  .wrap{max-width:640px;margin:0 auto}
+  header{text-align:center;padding:18px 6px 8px}
+  header h1{font-size:1.55rem;line-height:1.25}
+  header p{color:#495057;margin-top:6px;font-size:.98rem}
+  .langbar{display:flex;justify-content:center;gap:8px;margin:12px 0 4px}
+  .langbar button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 16px;font-size:.9rem;cursor:pointer}
+  .langbar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .hotel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0}
+  .hotel label{font-size:.82rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#868e96}
+  .hotel input{width:100%;border:none;border-bottom:2px solid var(--line);font-size:1.05rem;padding:6px 2px;margin-top:2px;background:transparent;color:var(--ink)}
+  .hotel input:focus{outline:none;border-color:var(--accent)}
+  .hotel .row{display:flex;gap:12px}.hotel .row>div{flex:1}
+  .progress{height:10px;background:#e9e4d8;border-radius:99px;overflow:hidden;margin:16px 0 6px}
+  .progress>div{height:100%;width:0%;background:var(--ok);border-radius:99px;transition:width .3s}
+  .ptext{text-align:center;font-size:.9rem;color:#495057;margin-bottom:10px}
+  .zone{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+  .zone h2{font-size:1.05rem;display:flex;align-items:center;gap:8px}
+  .zone h2 .n{background:var(--accent);color:#fff;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;flex:none}
+  .zone.done{opacity:.62}.zone.done h2 .n{background:var(--ok)}
+  .item{display:flex;align-items:flex-start;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--line)}
+  .item:last-child{border-bottom:none}
+  .item input[type=checkbox]{width:22px;height:22px;margin-top:1px;accent-color:var(--ok);flex:none}
+  .item span{flex:1}.item small{display:block;color:#868e96}
+  .item .del{border:none;background:none;color:#c92a2a;font-size:1rem;cursor:pointer;padding:0 2px}
+  .add{display:flex;gap:8px;margin-top:10px}
+  .add input{flex:1;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:.95rem}
+  .add button{border:none;background:var(--accent);color:#fff;border-radius:9px;padding:8px 14px;font-size:.95rem;cursor:pointer}
+  .forgot{background:#fff8e6;border:1px solid #ffe08a;border-radius:14px;padding:16px;margin:18px 0;display:none}
+  .forgot.show{display:block}
+  .forgot h2{font-size:1.1rem;margin-bottom:6px}
+  .forgot a.call{display:inline-block;margin-top:10px;background:var(--accent2);color:#1a1a1a;font-weight:700;text-decoration:none;border-radius:10px;padding:11px 18px}
+  .actions{display:flex;gap:10px;justify-content:center;margin:18px 0 6px;flex-wrap:wrap}
+  .actions button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;font-size:.95rem;cursor:pointer}
+  footer{text-align:center;color:#868e96;font-size:.85rem;padding:14px 8px 26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 data-en="Before you check out, sweep the room." data-es="Antes de salir, barre la habitación.">Before you check out, sweep the room.</h1>
+    <p data-en="The 2-minute guided check that finds the charger, the passport in the safe and the shoes under the bed — before the hotel does."
+       data-es="La revisión guiada de 2 minutos que encuentra el cargador, el pasaporte en la caja fuerte y los zapatos bajo la cama — antes que el hotel.">The 2-minute guided check that finds the charger, the passport in the safe and the shoes under the bed — before the hotel does.</p>
+    <div class="langbar">
+      <button id="btnEN" class="on" onclick="setLang('en')">English</button>
+      <button id="btnES" onclick="setLang('es')">Español</button>
+    </div>
+  </header>
+
+  <div class="hotel">
+    <div class="row">
+      <div>
+        <label data-en="Your hotel" data-es="Tu hotel">Your hotel</label>
+        <input id="hotelName" type="text" placeholder="Hotel name" autocomplete="off">
+      </div>
+      <div>
+        <label data-en="Hotel phone (if you forget something)" data-es="Teléfono del hotel (si olvidas algo)">Hotel phone (if you forget something)</label>
+        <input id="hotelPhone" type="tel" placeholder="+44 ..." autocomplete="off">
+      </div>
+    </div>
+  </div>
+
+  <div class="progress"><div id="bar"></div></div>
+  <div class="ptext" id="ptext"></div>
+
+  <div id="zones"></div>
+
+  <div class="forgot" id="forgotCard">
+    <h2 data-en="✅ Room swept. Nothing left behind." data-es="✅ Habitación revisada. Nada queda atrás.">✅ Room swept. Nothing left behind.</h2>
+    <p data-en="Already left and realised something stayed? Call the hotel as soon as you can — most hold found items for a limited time. Ask for lost &amp; found and describe the item and where it was."
+       data-es="¿Ya saliste y te diste cuenta de que algo se quedó? Llama al hotel cuanto antes — la mayoría guarda los objetos por un tiempo limitado. Pide objetos perdidos y describe el artículo y dónde estaba.">Already left and realised something stayed? Call the hotel as soon as you can — most hold found items for a limited time. Ask for lost &amp; found and describe the item and where it was.</p>
+    <a class="call" id="callBtn" href="#" style="display:none" data-en="📞 Call the hotel" data-es="📞 Llamar al hotel">📞 Call the hotel</a>
+  </div>
+
+  <div class="actions">
+    <button onclick="resetAll()" data-en="Start over for the next hotel" data-es="Empezar de nuevo para el próximo hotel">Start over for the next hotel</button>
+  </div>
+
+  <footer data-en="Free forever · No account · Your list lives only on this device · Works offline once loaded"
+          data-es="Gratis siempre · Sin cuenta · Tu lista vive solo en este dispositivo · Funciona sin conexión una vez cargada">Free forever · No account · Your list lives only on this device · Works offline once loaded</footer>
+</div>
+
+<div style="text-align:center;color:#868e96;font-size:.85rem;padding:20px 0 4px">By <a href="../companion/" style="color:#0b7285;font-weight:600">BackupTour</a> — We've got your back. Every mile of the trip.</div>
+<script>
+var ZONES = [
+ {icon:"🚿", en:"Bathroom", es:"El baño", items:[
+   {en:"Toiletries in the shower and on the counter", es:"Artículos de aseo en la ducha y el mostrador"},
+   {en:"Medications — the ones you can't replace on the road", es:"Medicamentos — los que no puedes reemplazar en el viaje"},
+   {en:"Razor, toothbrush charger, contact lens case", es:"Afeitadora, cargador del cepillo, estuche de lentes"}]},
+ {icon:"🛏️", en:"Nightstands & the bed", es:"Mesillas y la cama", items:[
+   {en:"Phone charger and cable by the bed", es:"Cargador del teléfono y cable junto a la cama"},
+   {en:"Watch, glasses, book, earbuds", es:"Reloj, espejuelos, libro, audífonos"},
+   {en:"Under the pillows and in the bedding", es:"Bajo las almohadas y entre la ropa de cama"}]},
+ {icon:"🔐", en:"The safe", es:"La caja fuerte", items:[
+   {en:"Passport and documents", es:"Pasaporte y documentos"},
+   {en:"Jewellery and valuables", es:"Joyas y objetos de valor"},
+   {en:"Cash and spare cards", es:"Efectivo y tarjetas de repuesto"}]},
+ {icon:"🧳", en:"Closet & drawers", es:"Armario y gavetas", items:[
+   {en:"Everything hanging — jackets, shirts, dresses", es:"Todo lo colgado — chaquetas, camisas, vestidos"},
+   {en:"Every drawer, including the empty-looking one", es:"Cada gaveta, incluida la que parece vacía"},
+   {en:"Shoes in the closet", es:"Zapatos en el armario"}]},
+ {icon:"👟", en:"Under the bed", es:"Bajo la cama", items:[
+   {en:"Shoes that rolled or were kicked under", es:"Zapatos que rodaron o quedaron pateados debajo"},
+   {en:"Socks and small items — use your phone light", es:"Medias y cosas pequeñas — usa la luz del teléfono"}]},
+ {icon:"🔌", en:"Desk, outlets & bathroom sockets", es:"Escritorio, enchufes y tomas del baño", items:[
+   {en:"Laptop / tablet chargers still plugged in", es:"Cargadores de laptop / tableta aún enchufados"},
+   {en:"Power bank and adapters", es:"Batería externa y adaptadores"},
+   {en:"Anything on the desk and TV stand", es:"Todo lo del escritorio y el mueble de la TV"}]}
+];
+var lang = localStorage.getItem('cc_lang') || 'en';
+var state = JSON.parse(localStorage.getItem('cc_state') || '{}');
+function key(z,i){return 'z'+z+'i'+i}
+function save(){localStorage.setItem('cc_state', JSON.stringify(state))}
+function setLang(l){lang=l;localStorage.setItem('cc_lang',l);
+  document.getElementById('btnEN').classList.toggle('on',l==='en');
+  document.getElementById('btnES').classList.toggle('on',l==='es');
+  document.querySelectorAll('[data-en]').forEach(function(el){el.textContent = (l==='en'? el.getAttribute('data-en') : el.getAttribute('data-es'))});
+  render();}
+function render(){
+  var host=document.getElementById('zones'); host.innerHTML='';
+  var total=0, done=0;
+  ZONES.forEach(function(z,zi){
+    var zd=document.createElement('div'); zd.className='zone';
+    var ztotal=z.items.length, zdone=0;
+    z.items.forEach(function(it,ii){ total++; if(state[key(zi,ii)]){done++; zdone++;} });
+    if(zdone===ztotal && ztotal>0) zd.className+=' done';
+    var h='<h2><span class="n">'+(zi+1)+'</span> '+z.icon+' '+(lang==='en'?z.en:z.es)+'</h2>';
+    z.items.forEach(function(it,ii){
+      var k=key(zi,ii);
+      h+='<label class="item"><input type="checkbox" '+(state[k]?'checked':'')+' onchange="toggle(\''+k+'\',this.checked)"><span>'+(lang==='en'?it.en:it.es)+'</span></label>';
+    });
+    var extras = state['extra'+zi]||[];
+    extras.forEach(function(txt,ei){ total++; var k='x'+zi+'_'+ei; if(state[k]) done++;
+      h+='<div class="item"><input type="checkbox" '+(state[k]?'checked':'')+' onchange="toggle(\''+k+'\',this.checked)"><span>'+txt+'</span><button class="del" onclick="delExtra('+zi+','+ei+')">✕</button></div>'; });
+    h+='<div class="add"><input id="add'+zi+'" type="text" placeholder="'+(lang==='en'?'Add your own item…':'Añade tu propio artículo…')+'"><button onclick="addExtra('+zi+')">'+(lang==='en'?'Add':'Añadir')+'</button></div>';
+    zd.innerHTML=h; host.appendChild(zd);
+  });
+  var pct = total? Math.round(done*100/total):0;
+  document.getElementById('bar').style.width=pct+'%';
+  document.getElementById('ptext').textContent = (lang==='en'? done+' of '+total+' checked' : done+' de '+total+' revisados');
+  document.getElementById('forgotCard').classList.toggle('show', total>0 && done===total);
+  var ph=document.getElementById('hotelPhone').value.trim();
+  var cb=document.getElementById('callBtn');
+  if(ph){cb.style.display='inline-block'; cb.href='tel:'+ph.replace(/\s/g,'');} else cb.style.display='none';
+}
+function toggle(k,v){state[k]=v; save(); render();}
+function addExtra(zi){var inp=document.getElementById('add'+zi); var v=inp.value.trim(); if(!v) return;
+  if(!state['extra'+zi]) state['extra'+zi]=[]; state['extra'+zi].push(v); save(); render();}
+function delExtra(zi,ei){state['extra'+zi].splice(ei,1); save(); render();}
+function resetAll(){state={}; save();
+  document.getElementById('hotelName').value=''; document.getElementById('hotelPhone').value='';
+  localStorage.removeItem('cc_hotel'); render();}
+['hotelName','hotelPhone'].forEach(function(id){
+  document.getElementById(id).addEventListener('input',function(){
+    localStorage.setItem('cc_hotel', JSON.stringify({n:document.getElementById('hotelName').value, p:document.getElementById('hotelPhone').value}));
+    render();});
+});
+(function(){var h=JSON.parse(localStorage.getItem('cc_hotel')||'{}');
+  if(h.n) document.getElementById('hotelName').value=h.n;
+  if(h.p) document.getElementById('hotelPhone').value=h.p;
+  document.getElementById('hotelName').placeholder = 'Hotel name';
+  setLang(lang);})();
+</script>
+</body>
+</html>
